@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Grand Horizon Hotel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.85)),
+                        url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .hero-box {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+        }
+        .room-img {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: calc(0.375rem - 1px);
+            border-top-right-radius: calc(0.375rem - 1px);
+        }
+        .room-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+            background: rgba(255, 255, 255, 0.97);
+        }
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25) !important;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark bg-opacity-75 mb-4 shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Grand Horizon Hotel</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link active" href="/">Rooms</a>
+            <a class="nav-link" href="/bookings">Reservations</a>
+            <a class="nav-link text-warning" href="/admin">Admin Panel</a>
+        </div>
+    </div>
+</nav>
+<div class="container pb-5">
+    <div class="p-4 mb-4 hero-box rounded-3 shadow border-start border-4 border-primary">
+        <h1 class="display-6 fw-bold text-dark">Welcome to Grand Horizon Hotel</h1>
+        <p class="text-muted">Filter rooms by guest capacity and maximum nightly budget, then book your stay online.</p>
+        <form method="GET" action="/" class="row g-2 mt-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Minimum Guests</label>
+                <select name="capacity" class="form-select">
+                    <option value="">Any Capacity</option>
+                    <option value="1" {% if selected_capacity == 1 %}selected{% endif %}>1+ Guest</option>
+                    <option value="2" {% if selected_capacity == 2 %}selected{% endif %}>2+ Guests</option>
+                    <option value="4" {% if selected_capacity == 4 %}selected{% endif %}>4+ Guests</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Max Price per Night ($)</label>
+                <input type="number" name="max_price" class="form-control" placeholder="e.g. 150" value="{{ selected_max_price or '' }}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter Rooms</button>
+                <a href="/" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} shadow-sm">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        {% for room in rooms %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow room-card">
+                {% if 'Single' in room.room_type %}
+                    <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80" class="card-img-top room-img" alt="{{ room.room_type }}">
+                {% elif 'Double' in room.room_type %}
+                    <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80" class="card-img-top room-img" alt="{{ room.room_type }}">
+                {% elif 'Suite' in room.room_type %}
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80" class="card-img-top room-img" alt="{{ room.room_type }}">
+                {% else %}
+                    <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80" class="card-img-top room-img" alt="{{ room.room_type }}">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-dark align-self-start mb-2">Room {{ room.room_number }}</span>
+                    <h5 class="card-title">{{ room.room_type }}</h5>
+                    <p class="card-text text-muted small">{{ room.description }}</p>
+                    <p class="fw-bold text-primary mb-3">Capacity: {{ room.capacity }} Guest(s) | ${{ room.price_per_night }} / night</p>
+                    <form action="/book/{{ room.id }}" method="POST" class="mt-auto border-top pt-3">
+                        <div class="mb-2"><input type="text" name="guest_name" class="form-control form-control-sm" placeholder="Full Name" required></div>
+                        <div class="mb-2"><input type="email" name="guest_email" class="form-control form-control-sm" placeholder="Email Address" required></div>
+                        <div class="row g-2 mb-3">
+                            <div class="col"><label class="form-label small mb-0">Check-in</label><input type="date" name="check_in" class="form-control form-control-sm" required></div>
+                            <div class="col"><label class="form-label small mb-0">Check-out</label><input type="date" name="check_out" class="form-control form-control-sm" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Reserve Room</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center shadow-sm">No rooms match your filter criteria. Click "Reset" to view all rooms.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
